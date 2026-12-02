@@ -1,1251 +1,319 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EvakuasiJakbar – SPK Titik Evakuasi Banjir</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
-    />
-    <style>
-      :root {
-        --g: #416a35;
-        --gd: #2f4f27;
-        --cream: #f4f1e1;
-        --card: #fbf9ee;
-        --gold: #e5a50f;
-        --ink: #23301f;
-        --line: #c9c88f;
-        --bad: #b3261e;
-        --mut: #5d6b55;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--cream);
-        color: var(--ink);
-        font:
-          15px/1.5 "Segoe UI",
-          system-ui,
-          sans-serif;
-      }
-      header {
-        background: var(--g);
-        color: #fff;
-        padding: 18px 20px 0;
-        border-bottom: 6px dotted var(--gd);
-      }
-      header h1 {
-        margin: 0;
-        font-size: 22px;
-      }
-      header p {
-        margin: 2px 0 12px;
-        color: #dfe7c9;
-        font-size: 13px;
-      }
-      nav {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-      nav button {
-        border: 0;
-        background: transparent;
-        color: #dfe7c9;
-        padding: 10px 16px;
-        font: inherit;
-        font-weight: 600;
-        border-radius: 10px 10px 0 0;
-        cursor: pointer;
-      }
-      nav button.on {
-        background: var(--cream);
-        color: var(--gd);
-      }
-      main {
-        max-width: 1150px;
-        margin: 0 auto;
-        padding: 20px;
-      }
-      .page {
-        display: none;
-      }
-      .page.on {
-        display: block;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px;
-        margin-bottom: 16px;
-      }
-      .card.dk {
-        background: var(--g);
-        color: #fff;
-        border-color: var(--gd);
-      }
-      h2 {
-        margin: 0 0 4px;
-        font-size: 18px;
-        color: var(--gd);
-      }
-      .dk h2 {
-        color: var(--gold);
-      }
-      .sub {
-        color: var(--mut);
-        font-size: 13px;
-        margin: 0 0 12px;
-      }
-      .scroll {
-        overflow-x: auto;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        min-width: 640px;
-      }
-      th,
-      td {
-        padding: 7px 8px;
-        text-align: left;
-        border-bottom: 1px solid var(--line);
-        font-size: 14px;
-      }
-      th {
-        color: var(--gd);
-        font-weight: 700;
-        background: #efecd3;
-      }
-      td input {
-        width: 100%;
-        min-width: 76px;
-        padding: 6px 8px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #fff;
-        font: inherit;
-      }
-      td input.bad,
-      .field input.bad {
-        border-color: var(--bad);
-        background: #fdeceb;
-      }
-      td.nm input {
-        min-width: 170px;
-      }
-      button.btn {
-        background: var(--g);
-        color: #fff;
-        border: 0;
-        border-radius: 10px;
-        padding: 9px 16px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      button.btn.gold {
-        background: var(--gold);
-        color: #2b2200;
-      }
-      button.btn.ghost {
-        background: transparent;
-        color: var(--gd);
-        border: 1px solid var(--g);
-      }
-      button.btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-      button.x {
-        background: transparent;
-        border: 0;
-        color: var(--bad);
-        cursor: pointer;
-        font-size: 18px;
-      }
-      button.x:disabled {
-        color: #aaa;
-        cursor: not-allowed;
-      }
-      .row {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        align-items: center;
-      }
-      .err {
-        color: var(--bad);
-        font-size: 13px;
-        margin: 8px 0 0;
-        white-space: pre-line;
-      }
-      .warn {
-        background: #fff3cf;
-        border: 1px solid var(--gold);
-        border-radius: 10px;
-        padding: 9px 12px;
-        margin-bottom: 12px;
-        font-size: 14px;
-        display: none;
-      }
-      .warn.on {
-        display: block;
-      }
-      .note {
-        background: #e7efd9;
-        border-radius: 10px;
-        padding: 9px 12px;
-        font-size: 13px;
-        margin-bottom: 12px;
-      }
-      .bars .b {
-        display: grid;
-        grid-template-columns: minmax(120px, 210px) 1fr 56px;
-        gap: 10px;
-        align-items: center;
-        margin: 7px 0;
-        font-size: 14px;
-      }
-      .bars .t {
-        height: 20px;
-        background: #e3e0c2;
-        border-radius: 6px;
-        overflow: hidden;
-      }
-      .bars .t i {
-        display: block;
-        height: 100%;
-        background: var(--g);
-        border-radius: 6px;
-      }
-      .bars .b:first-child .t i {
-        background: var(--gold);
-      }
-      .rk {
-        display: inline-grid;
-        place-items: center;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        background: var(--gold);
-        color: #2b2200;
-        font-weight: 700;
-        font-size: 13px;
-      }
-      .maprow {
-        display: grid;
-        grid-template-columns: 1fr 300px;
-        gap: 16px;
-      }
-      #map {
-        height: 520px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: #dfe6cf;
-      }
-      .list {
-        max-height: 520px;
-        overflow: auto;
-      }
-      .li {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        padding: 9px;
-        border-radius: 10px;
-        cursor: pointer;
-        border: 1px solid transparent;
-      }
-      .li:hover {
-        background: #efecd3;
-        border-color: var(--line);
-      }
-      .li small {
-        color: var(--mut);
-        display: block;
-      }
-      .pin {
-        display: grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: var(--g);
-        color: #fff;
-        font-weight: 700;
-        border: 3px solid var(--gold);
-        box-shadow: 0 1px 4px #0006;
-      }
-      .pin.top {
-        background: var(--gold);
-        color: #2b2200;
-        border-color: var(--gd);
-      }
-      dialog {
-        border: 2px solid var(--g);
-        border-radius: 16px;
-        background: var(--card);
-        color: var(--ink);
-        padding: 20px;
-        width: min(560px, 94vw);
-      }
-      dialog::backdrop {
-        background: #0008;
-      }
-      .field {
-        display: grid;
-        gap: 3px;
-        margin-bottom: 10px;
-        font-size: 13px;
-        font-weight: 600;
-      }
-      .field input {
-        padding: 8px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        font: inherit;
-        font-weight: 400;
-        background: #fff;
-      }
-      .g2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      .res {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        margin-bottom: 6px;
-        padding: 8px 10px;
-        cursor: pointer;
-        font-size: 13px;
-        background: #fff;
-      }
-      .res:hover {
-        background: #efecd3;
-      }
-      button:focus-visible,
-      input:focus-visible {
-        outline: 3px solid var(--gold);
-        outline-offset: 1px;
-      }
-      @media (max-width: 800px) {
-        .maprow {
-          grid-template-columns: 1fr;
-        }
-        .bars .b {
-          grid-template-columns: 1fr 1fr 50px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>EvakuasiJakbar</h1>
-      <p>
-        Pemilihan titik evakuasi banjir di Jakarta Barat dengan Shannon Entropy
-        dan TOPSIS
-      </p>
-      <nav id="nav">
-        <button data-p="nilai" class="on">Penilaian</button>
-        <button data-p="rank">Hasil Ranking</button>
-        <button data-p="peta">Peta WebGIS</button>
-      </nav>
-    </header>
-    <main>
-      <section id="nilai" class="page on">
-        <div class="warn" id="dirty">
-          Data berubah. Klik <b>Hitung ulang</b> supaya ranking dan peta ikut
-          diperbarui.
-        </div>
-        <div class="card">
-          <h2>Nilai kriteria tiap destinasi</h2>
-          <p class="sub">
-            C2 elevasi (benefit, m), C3 jarak ke sungai (benefit, m), C4 jarak
-            ke jalan utama (cost, m), C5 jarak ke permukiman (cost, m).
-            Kosongkan C2 kalau DEMNAS belum diekstraksi: sistem hanya memakai
-            kriteria yang terisi di semua destinasi.
-          </p>
-          <div class="scroll"><table id="tbl"></table></div>
-          <p class="err" id="err"></p>
-          <div class="row" style="margin-top: 12px">
-            <button class="btn gold" id="calc">Hitung ulang</button>
-            <button class="btn" id="add">Tambah destinasi</button>
-            <button class="btn ghost" id="reset">
-              Kembalikan data laporan
-            </button>
-          </div>
-        </div>
-      </section>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvakuasiJakbar – SPK Titik Evakuasi Banjir</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--g:#416a35;--gd:#2f4f27;--cream:#f4f1e1;--card:#fbf9ee;--gold:#e5a50f;--ink:#23301f;--line:#c9c88f;--bad:#b3261e;--mut:#5d6b55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:18px 20px 0;border-bottom:6px dotted var(--gd)}
+header h1{margin:0;font-size:22px}header p{margin:2px 0 12px;color:#dfe7c9;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:#dfe7c9;padding:10px 16px;font:inherit;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:var(--cream);color:var(--gd)}
+main{max-width:1150px;margin:0 auto;padding:20px}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card.dk{background:var(--g);color:#fff;border-color:var(--gd)}
+h2{margin:0 0 4px;font-size:18px;color:var(--gd)}.dk h2{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--gd);font-weight:700;background:#efecd3}
+td input{width:100%;min-width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+td input.bad,.field input.bad{border-color:var(--bad);background:#fdeceb}
+td.nm input{min-width:170px}
+button.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.gold{background:var(--gold);color:#2b2200}
+button.btn.ghost{background:transparent;color:var(--gd);border:1px solid var(--g)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.x{background:transparent;border:0;color:var(--bad);cursor:pointer;font-size:18px}
+button.x:disabled{color:#aaa;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0;white-space:pre-line}
+.warn{background:#fff3cf;border:1px solid var(--gold);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px;display:none}
+.warn.on{display:block}
+.note{background:#e7efd9;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.bars .b{display:grid;grid-template-columns:minmax(120px,210px) 1fr 56px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars .t{height:20px;background:#e3e0c2;border-radius:6px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--g);border-radius:6px}
+.bars .b:first-child .t i{background:var(--gold)}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2b2200;font-weight:700;font-size:13px}
+.maprow{display:grid;grid-template-columns:1fr 300px;gap:16px}
+#map{height:520px;border-radius:14px;border:1px solid var(--line);background:#dfe6cf}
+.list{max-height:520px;overflow:auto}
+.li{display:flex;gap:10px;align-items:center;padding:9px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.li:hover{background:#efecd3;border-color:var(--line)}
+.li small{color:var(--mut);display:block}
+.pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;border:3px solid var(--gold);box-shadow:0 1px 4px #0006}
+.pin.top{background:var(--gold);color:#2b2200;border-color:var(--gd)}
+dialog{border:2px solid var(--g);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:#0008}
+.field{display:grid;gap:3px;margin-bottom:10px;font-size:13px;font-weight:600}
+.field input{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400;background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;padding:8px 10px;cursor:pointer;font-size:13px;background:#fff}
+.res:hover{background:#efecd3}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@media(max-width:800px){.maprow{grid-template-columns:1fr}.bars .b{grid-template-columns:1fr 1fr 50px}}
+</style>
+</head>
+<body>
+<header>
+<h1>EvakuasiJakbar</h1>
+<p>Pemilihan titik evakuasi banjir di Jakarta Barat dengan Shannon Entropy dan TOPSIS</p>
+<nav id="nav">
+<button data-p="nilai" class="on">Penilaian</button>
+<button data-p="rank">Hasil Ranking</button>
+<button data-p="peta">Peta WebGIS</button>
+</nav>
+</header>
+<main>
+<section id="nilai" class="page on">
+<div class="warn" id="dirty">Data berubah. Klik <b>Hitung ulang</b> supaya ranking dan peta ikut diperbarui.</div>
+<div class="card">
+<h2>Nilai kriteria tiap destinasi</h2>
+<p class="sub">C2 elevasi (benefit, m), C3 jarak ke sungai (benefit, m), C4 jarak ke jalan utama (cost, m), C5 jarak ke permukiman (cost, m). Kosongkan C2 kalau DEMNAS belum diekstraksi: sistem hanya memakai kriteria yang terisi di semua destinasi.</p>
+<div class="scroll"><table id="tbl"></table></div>
+<p class="err" id="err"></p>
+<div class="row" style="margin-top:12px">
+<button class="btn gold" id="calc">Hitung ulang</button>
+<button class="btn" id="add">Tambah destinasi</button>
+<button class="btn ghost" id="reset">Kembalikan data laporan</button>
+</div>
+</div>
+</section>
 
-      <section id="rank" class="page">
-        <div class="note" id="usedNote"></div>
-        <div class="card dk">
-          <h2>Peringkat TOPSIS</h2>
-          <p class="sub" style="color: #dfe7c9">
-            Nilai preferensi V = D- / (D+ + D-). V terbesar menempati peringkat
-            pertama.
-          </p>
-          <div class="scroll">
-            <table
-              id="rtbl"
-              style="
-                color: #23301f;
-                background: var(--card);
-                border-radius: 10px;
-              "
-            ></table>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Grafik nilai preferensi</h2>
-          <div class="bars" id="bars"></div>
-        </div>
-        <div class="card">
-          <h2>Bobot Shannon Entropy</h2>
-          <p class="sub">
-            Bobot dihitung dari sebaran nilai, bukan penilaian subjektif.
-          </p>
-          <div class="scroll"><table id="wtbl"></table></div>
-        </div>
-        <div class="card">
-          <h2>Solusi ideal</h2>
-          <div class="scroll"><table id="itbl"></table></div>
-        </div>
-      </section>
+<section id="rank" class="page">
+<div class="note" id="usedNote"></div>
+<div class="card dk"><h2>Peringkat TOPSIS</h2>
+<p class="sub" style="color:#dfe7c9">Nilai preferensi V = D- / (D+ + D-). V terbesar menempati peringkat pertama.</p>
+<div class="scroll"><table id="rtbl" style="color:#23301f;background:var(--card);border-radius:10px"></table></div></div>
+<div class="card"><h2>Grafik nilai preferensi</h2><div class="bars" id="bars"></div></div>
+<div class="card"><h2>Bobot Shannon Entropy</h2>
+<p class="sub">Bobot dihitung dari sebaran nilai, bukan penilaian subjektif.</p>
+<div class="scroll"><table id="wtbl"></table></div></div>
+<div class="card"><h2>Solusi ideal</h2><div class="scroll"><table id="itbl"></table></div></div>
+</section>
 
-      <section id="peta" class="page">
-        <div class="maprow">
-          <div id="map"></div>
-          <div class="card list" id="mlist"></div>
-        </div>
-        <p class="sub">
-          Marker diberi nomor sesuai peringkat. Klik marker atau daftar untuk
-          melihat detail.
-        </p>
-      </section>
-    </main>
+<section id="peta" class="page">
+<div class="maprow">
+<div id="map"></div>
+<div class="card list" id="mlist"></div>
+</div>
+<p class="sub">Marker diberi nomor sesuai peringkat. Klik marker atau daftar untuk melihat detail.</p>
+</section>
+</main>
 
-    <dialog id="dlg">
-      <h2>Tambah destinasi</h2>
-      <p class="sub">
-        Cari tempat lewat nama, lalu pilih hasilnya. Koordinat juga bisa diisi
-        manual.
-      </p>
-      <div class="row" style="margin-bottom: 8px">
-        <input
-          id="q"
-          placeholder="Contoh: SMPN 69 Jakarta Barat"
-          style="
-            flex: 1;
-            padding: 8px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            font: inherit;
-          "
-        />
-        <button class="btn" id="sbtn" type="button">Cari</button>
-      </div>
-      <div
-        id="sres"
-        style="max-height: 150px; overflow: auto; margin-bottom: 8px"
-      ></div>
-      <div class="field">
-        <label for="dn">Nama lokasi</label><input id="dn" />
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label for="dlat">Lintang</label
-          ><input id="dlat" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="dlng">Bujur</label><input id="dlng" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="d0">C2 elevasi (m, boleh kosong)</label
-          ><input id="d0" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="d1">C3 jarak ke sungai (m)</label
-          ><input id="d1" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="d2">C4 jarak ke jalan utama (m)</label
-          ><input id="d2" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="d3">C5 jarak ke permukiman (m)</label
-          ><input id="d3" inputmode="decimal" />
-        </div>
-      </div>
-      <p class="err" id="derr"></p>
-      <div class="row" style="justify-content: flex-end">
-        <button class="btn ghost" id="dcancel" type="button">Batal</button
-        ><button class="btn gold" id="dsave" type="button">
-          Simpan destinasi
-        </button>
-      </div>
-    </dialog>
+<dialog id="dlg">
+<h2>Tambah destinasi</h2>
+<p class="sub">Cari tempat lewat nama, lalu pilih hasilnya. Koordinat juga bisa diisi manual.</p>
+<div class="row" style="margin-bottom:8px"><input id="q" placeholder="Contoh: SMPN 69 Jakarta Barat" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+<button class="btn" id="sbtn" type="button">Cari</button></div>
+<div id="sres" style="max-height:150px;overflow:auto;margin-bottom:8px"></div>
+<div class="field"><label for="dn">Nama lokasi</label><input id="dn"></div>
+<div class="g2">
+<div class="field"><label for="dlat">Lintang</label><input id="dlat" inputmode="decimal"></div>
+<div class="field"><label for="dlng">Bujur</label><input id="dlng" inputmode="decimal"></div>
+<div class="field"><label for="d0">C2 elevasi (m, boleh kosong)</label><input id="d0" inputmode="decimal"></div>
+<div class="field"><label for="d1">C3 jarak ke sungai (m)</label><input id="d1" inputmode="decimal"></div>
+<div class="field"><label for="d2">C4 jarak ke jalan utama (m)</label><input id="d2" inputmode="decimal"></div>
+<div class="field"><label for="d3">C5 jarak ke permukiman (m)</label><input id="d3" inputmode="decimal"></div>
+</div>
+<p class="err" id="derr"></p>
+<div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dcancel" type="button">Batal</button><button class="btn gold" id="dsave" type="button">Simpan destinasi</button></div>
+</dialog>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-    <script>
-      const CR = [
-        { k: "C2", n: "Elevasi", b: 1 },
-        { k: "C3", n: "Jarak ke sungai", b: 1 },
-        { k: "C4", n: "Jarak ke jalan utama", b: 0 },
-        { k: "C5", n: "Jarak ke permukiman", b: 0 },
-      ];
-      const KEY = "evakuasi-jakbar-v1";
-      const C35_DATA = {
-        "node/3699324601": [3125.522063, 79.120687, 505.593187],
-        "node/4253892808": [185.715962, 283.363364, 543.825136],
-        "node/4255864650": [2088.826555, 64.223072, 291.496698],
-        "node/4810972547": [731.142537, 90.915967, 512.743767],
-        "node/4849266606": [2209.501367, 29.904663, 1168.972484],
-        "node/4871022276": [787.113318, 120.063815, 637.072554],
-        "node/4871574193": [2411.370371, 163.857737, 1365.855412],
-        "node/4873701575": [2009.241676, 121.479814, 1346.029207],
-        "node/4877554292": [4004.159892, 843.350281, 2584.764023],
-        "node/4905517380": [449.607965, 68.5252, 193.169569],
-        "node/4905517382": [439.436865, 62.465887, 194.719103],
-        "node/4967774405": [1189.497803, 44.293449, 1168.213062],
-        "node/4967774407": [1874.645878, 87.578062, 726.684641],
-        "node/4967774408": [1913.891905, 98.381987, 731.938434],
-        "node/4969771429": [672.895876, 215.426243, 452.407867],
-        "node/4969771446": [1820.305446, 82.008343, 719.373883],
-        "node/4974594121": [509.639459, 16.4013, 632.187168],
-        "node/4974594512": [828.876311, 91.30992, 496.422428],
-        "node/4974594624": [826.046342, 8.575474, 352.06813],
-        "node/4974594632": [824.912264, 67.575034, 397.89201],
-        "node/4974594633": [834.396965, 65.076666, 509.026715],
-        "node/4981916177": [1221.932442, 84.379504, 553.512507],
-        "node/4999417717": [570.502721, 123.785075, 472.367238],
-        "node/5006351545": [2529.891493, 216.625069, 1123.513202],
-        "node/5006351546": [2879.27912, 127.348361, 521.631292],
-        "node/5019652239": [1192.171379, 150.861649, 355.325466],
-        "node/5032149100": [3523.365976, 28.926051, 960.981582],
-        "node/5033660303": [3552.879768, 48.592311, 1259.884186],
-        "node/5055157294": [664.967519, 168.289227, 831.88234],
-        "node/5055157297": [3173.070587, 100.446012, 572.929205],
-        "node/5057618575": [2644.324749, 43.487653, 356.317681],
-        "node/5057618578": [2786.495632, 133.230356, 371.437478],
-        "node/5057618588": [1240.581356, 117.808183, 1073.127498],
-        "node/5057618602": [1037.190406, 62.492198, 1046.228255],
-        "node/5057618607": [678.807767, 169.844168, 834.228913],
-        "node/5285527706": [374.730313, 5.948258, 950.484468],
-        "node/5316737717": [54.546722, 16.584176, 1426.826953],
-        "node/5441478821": [1031.193241, 189.140368, 871.719062],
-        "node/5504585164": [1086.421599, 275.79587, 882.531931],
-        "node/5539988639": [2469.585784, 16.679497, 1535.592608],
-        "node/5673769080": [1114.380315, 187.246147, 536.89736],
-        "node/5673769081": [3582.123197, 123.924799, 1011.634168],
-        "node/5992165672": [2877.964996, 28.901506, 879.617628],
-        "node/5992165674": [2558.106963, 43.076493, 729.275571],
-        "node/6203331125": [996.447784, 221.833005, 136.569055],
-        "node/6203331193": [1982.262114, 73.821821, 398.149973],
-        "node/6210534092": [3735.728578, 48.423489, 847.600534],
-        "node/6226640780": [2930.410508, 74.787093, 1049.212755],
-        "node/6236938987": [1161.363802, 56.174539, 535.747128],
-        "node/6284561395": [2384.458665, 76.582416, 611.800293],
-        "node/6290812879": [1101.324338, 273.318748, 881.81666],
-        "node/6415450585": [914.855049, 91.855701, 1038.662085],
-        "node/6471426282": [2697.122544, 69.616163, 1433.782882],
-        "node/6956701187": [4344.493029, 50.416058, 640.690382],
-        "node/6956701189": [4883.510529, 26.551621, 620.561445],
-        "node/7031971653": [1160.424254, 52.592633, 1020.51734],
-        "node/7047169505": [2851.657727, 20.037213, 873.238333],
-        "node/7049507517": [4477.744524, 611.570933, 2520.071224],
-        "node/7101633129": [1258.748674, 94.964463, 2604.205229],
-        "node/7101892228": [1714.280749, 129.26686, 1549.045205],
-        "node/7117872004": [1366.514835, 15.367176, 2586.236512],
-        "node/7118330711": [587.128236, 36.841812, 1454.930634],
-        "node/7119943382": [4383.03291, 666.420385, 2525.851721],
-        "node/7150339959": [2595.327407, 13.583801, 1466.598856],
-        "node/7279045355": [2636.826824, 13.90515, 1530.777254],
-        "node/7407583323": [2639.049552, 16.230481, 1529.79194],
-        "node/7424546226": [2825.530902, 93.216334, 827.181437],
-        "node/7564490582": [1244.807097, 54.934378, 905.642194],
-        "node/8323231268": [826.814928, 31.586796, 1286.217315],
-        "node/8323231269": [743.677806, 39.767025, 1246.0317],
-        "node/8323231270": [732.626955, 43.492919, 1243.357532],
-        "node/8367863494": [467.124652, 52.61311, 751.325718],
-        "node/8594162641": [2870.703774, 25.381773, 877.864906],
-        "node/9003143033": [414.703592, 180.497239, 599.266596],
-        "node/9064896760": [1639.402892, 99.743805, 312.827106],
-        "node/9064896763": [1734.433458, 65.368908, 337.694122],
-        "node/9515476160": [3406.707079, 30.443792, 2271.096021],
-        "node/9599110217": [3112.394832, 137.950439, 1113.996794],
-        "node/10188986906": [800.564107, 164.907636, 838.032454],
-        "node/10557655766": [916.255308, 175.510816, 1042.773009],
-        "node/10557663174": [982.96592, 55.451909, 1054.313275],
-        "node/10745313424": [4795.996463, 722.746152, 2660.671259],
-        "node/11337049911": [3590.231096, 81.484453, 1279.157411],
-        "node/11394211469": [3102.521726, 13.162081, 1295.052617],
-        "node/11405637244": [3553.845922, 49.752191, 1259.802482],
-        "node/11578451908": [1250.202947, 221.578507, 752.703477],
-        "node/11778292649": [1564.090904, 350.28324, 2074.093667],
-        "node/11878630879": [611.383796, 110.080516, 837.706295],
-        "node/11878633338": [2399.101524, 104.094454, 709.062878],
-        "node/11878641454": [603.108291, 47.586963, 1164.038688],
-        "node/11878642606": [518.933122, 179.053758, 938.800266],
-        "node/11878659444": [2630.05209, 81.91161, 1493.657812],
-        "node/11878661782": [899.566146, 142.54794, 898.002314],
-        "node/11878675946": [1316.10047, 23.113013, 2577.949932],
-        "node/11878676583": [458.166899, 85.526946, 603.500235],
-        "node/11878679140": [573.051441, 41.700027, 977.251955],
-        "node/11878684983": [1373.603704, 56.049775, 358.299109],
-        "node/11878686074": [4063.607767, 427.098418, 2001.738109],
-        "node/11878687400": [993.586551, 78.087072, 1365.351974],
-        "node/11878691282": [4582.245931, 703.667646, 2669.72522],
-        "node/11878697704": [338.31961, 129.530417, 1427.033917],
-        "node/11878701669": [1169.192257, 303.936713, 863.538741],
-        "node/11878701671": [754.767771, 89.815488, 376.099598],
-        "node/11878704271": [3410.460143, 54.422618, 1801.736057],
-        "node/11878706387": [3450.862191, 24.654849, 1208.070808],
-        "node/11919789937": [2762.411178, 25.078268, 838.997145],
-        "node/12077687102": [516.863844, 133.846506, 844.897038],
-        "node/12131205902": [968.717408, 223.255891, 146.38789],
-        "node/12145093664": [984.677079, 24.89464, 1228.311772],
-        "node/12361068530": [137.862982, 67.438749, 485.411812],
-        "node/13167094252": [933.65931, 165.212831, 658.013571],
-        "node/13396869002": [1257.28824, 53.770864, 2483.270982],
-        "node/13457385001": [657.276095, 22.439948, 1145.020669],
-        "node/13457634801": [659.405728, 23.202874, 1145.529857],
-        "node/13457661201": [640.2339, 49.547383, 1211.58808],
-        "node/13653776549": [2917.135584, 8.317072, 1213.905514],
-        "node/13672124348": [416.720518, 76.268328, 522.547],
-        "node/13919378024": [3478.605264, 1109.145289, 2572.09669],
-        "node/13999358254": [4044.843475, 812.465391, 1983.746612],
-        "node/14078084601": [509.061009, 91.113853, 603.735619],
-        "node/14078085001": [429.354533, 40.697012, 581.043308],
-        "node/14078091201": [960.276702, 219.472636, 631.52034],
-        "node/14078091301": [976.573422, 229.270916, 630.356856],
-        "node/14104829662": [4049.439923, 8.062324, 1011.670848],
-      };
-      // Koordinat perkiraan: ubah lewat kolom Lintang/Bujur atau tombol tambah destinasi.
-      const DEF = [
-        [
-          "Masjid Assyifa",
-          "Tempat ibadah",
-          -6.145,
-          106.705,
-          [4004.16, 843.35, 2584.76],
-        ],
-        [
-          "Midiatama Academy",
-          "Sekolah",
-          -6.188,
-          106.739,
-          [2411.37, 163.86, 1365.86],
-        ],
-        [
-          "Paroki St Petrus & Paulus",
-          "Tempat ibadah",
-          -6.168,
-          106.772,
-          [185.72, 283.36, 543.83],
-        ],
-        [
-          "Permata Surya 1 Community Center",
-          "Pusat komunitas",
-          -6.136,
-          106.757,
-          [731.14, 90.92, 512.74],
-        ],
-        [
-          "RA-MI-MTS Darul Ulum",
-          "Sekolah",
-          -6.156,
-          106.72,
-          [2209.5, 29.9, 1168.97],
-        ],
-        [
-          "Rumah Sakit Ibu dan Anak Ibnu Sina",
-          "Rumah sakit",
-          -6.175,
-          106.748,
-          [1639.4, 99.74, 312.83],
-        ],
-        [
-          "SMP, SMK Ma'arif",
-          "Sekolah",
-          -6.199,
-          106.726,
-          [1982.26, 73.82, 398.15],
-        ],
-        ["SMPN 69", "Sekolah", -6.123, 106.738, [3735.73, 48.42, 847.6]],
-        ["TK-SD Elo 1", "Sekolah", -6.19, 106.765, [787.11, 120.06, 637.07]],
-        [
-          "Vihara Ratana Graha",
-          "Tempat ibadah",
-          -6.162,
-          106.76,
-          [2088.83, 64.22, 291.5],
-        ],
-      ];
-      const mk = () =>
-        DEF.map((d, i) => ({
-          id: i + 1,
-          name: d[0],
-          type: d[1],
-          lat: d[2],
-          lng: d[3],
-          c: [null, ...d[4]],
-        }));
-      let S = { alts: mk(), next: 11 },
-        R = null,
-        dirty = false;
-      try {
-        const s = JSON.parse(localStorage.getItem(KEY));
-        if (s && Array.isArray(s.alts) && s.alts.length >= 2) S = s;
-      } catch (e) {}
-      const save = () => {
-        try {
-          localStorage.setItem(KEY, JSON.stringify(S));
-        } catch (e) {}
-      };
-      const $ = (id) => document.getElementById(id);
-      const esc = (s) =>
-        String(s).replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#39;",
-            })[c],
-        );
-      const f = (x, d = 4) =>
-        Number(x).toLocaleString("id-ID", {
-          minimumFractionDigits: d,
-          maximumFractionDigits: d,
-        });
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CR=[{k:'C2',n:'Elevasi',b:1},{k:'C3',n:'Jarak ke sungai',b:1},{k:'C4',n:'Jarak ke jalan utama',b:0},{k:'C5',n:'Jarak ke permukiman',b:0}];
+const KEY='evakuasi-jakbar-v1';
+const C35_DATA = {"node/3699324601":[3125.522063,79.120687,505.593187],"node/4253892808":[185.715962,283.363364,543.825136],"node/4255864650":[2088.826555,64.223072,291.496698],"node/4810972547":[731.142537,90.915967,512.743767],"node/4849266606":[2209.501367,29.904663,1168.972484],"node/4871022276":[787.113318,120.063815,637.072554],"node/4871574193":[2411.370371,163.857737,1365.855412],"node/4873701575":[2009.241676,121.479814,1346.029207],"node/4877554292":[4004.159892,843.350281,2584.764023],"node/4905517380":[449.607965,68.5252,193.169569],"node/4905517382":[439.436865,62.465887,194.719103],"node/4967774405":[1189.497803,44.293449,1168.213062],"node/4967774407":[1874.645878,87.578062,726.684641],"node/4967774408":[1913.891905,98.381987,731.938434],"node/4969771429":[672.895876,215.426243,452.407867],"node/4969771446":[1820.305446,82.008343,719.373883],"node/4974594121":[509.639459,16.4013,632.187168],"node/4974594512":[828.876311,91.30992,496.422428],"node/4974594624":[826.046342,8.575474,352.06813],"node/4974594632":[824.912264,67.575034,397.89201],"node/4974594633":[834.396965,65.076666,509.026715],"node/4981916177":[1221.932442,84.379504,553.512507],"node/4999417717":[570.502721,123.785075,472.367238],"node/5006351545":[2529.891493,216.625069,1123.513202],"node/5006351546":[2879.27912,127.348361,521.631292],"node/5019652239":[1192.171379,150.861649,355.325466],"node/5032149100":[3523.365976,28.926051,960.981582],"node/5033660303":[3552.879768,48.592311,1259.884186],"node/5055157294":[664.967519,168.289227,831.88234],"node/5055157297":[3173.070587,100.446012,572.929205],"node/5057618575":[2644.324749,43.487653,356.317681],"node/5057618578":[2786.495632,133.230356,371.437478],"node/5057618588":[1240.581356,117.808183,1073.127498],"node/5057618602":[1037.190406,62.492198,1046.228255],"node/5057618607":[678.807767,169.844168,834.228913],"node/5285527706":[374.730313,5.948258,950.484468],"node/5316737717":[54.546722,16.584176,1426.826953],"node/5441478821":[1031.193241,189.140368,871.719062],"node/5504585164":[1086.421599,275.79587,882.531931],"node/5539988639":[2469.585784,16.679497,1535.592608],"node/5673769080":[1114.380315,187.246147,536.89736],"node/5673769081":[3582.123197,123.924799,1011.634168],"node/5992165672":[2877.964996,28.901506,879.617628],"node/5992165674":[2558.106963,43.076493,729.275571],"node/6203331125":[996.447784,221.833005,136.569055],"node/6203331193":[1982.262114,73.821821,398.149973],"node/6210534092":[3735.728578,48.423489,847.600534],"node/6226640780":[2930.410508,74.787093,1049.212755],"node/6236938987":[1161.363802,56.174539,535.747128],"node/6284561395":[2384.458665,76.582416,611.800293],"node/6290812879":[1101.324338,273.318748,881.81666],"node/6415450585":[914.855049,91.855701,1038.662085],"node/6471426282":[2697.122544,69.616163,1433.782882],"node/6956701187":[4344.493029,50.416058,640.690382],"node/6956701189":[4883.510529,26.551621,620.561445],"node/7031971653":[1160.424254,52.592633,1020.51734],"node/7047169505":[2851.657727,20.037213,873.238333],"node/7049507517":[4477.744524,611.570933,2520.071224],"node/7101633129":[1258.748674,94.964463,2604.205229],"node/7101892228":[1714.280749,129.26686,1549.045205],"node/7117872004":[1366.514835,15.367176,2586.236512],"node/7118330711":[587.128236,36.841812,1454.930634],"node/7119943382":[4383.03291,666.420385,2525.851721],"node/7150339959":[2595.327407,13.583801,1466.598856],"node/7279045355":[2636.826824,13.90515,1530.777254],"node/7407583323":[2639.049552,16.230481,1529.79194],"node/7424546226":[2825.530902,93.216334,827.181437],"node/7564490582":[1244.807097,54.934378,905.642194],"node/8323231268":[826.814928,31.586796,1286.217315],"node/8323231269":[743.677806,39.767025,1246.0317],"node/8323231270":[732.626955,43.492919,1243.357532],"node/8367863494":[467.124652,52.61311,751.325718],"node/8594162641":[2870.703774,25.381773,877.864906],"node/9003143033":[414.703592,180.497239,599.266596],"node/9064896760":[1639.402892,99.743805,312.827106],"node/9064896763":[1734.433458,65.368908,337.694122],"node/9515476160":[3406.707079,30.443792,2271.096021],"node/9599110217":[3112.394832,137.950439,1113.996794],"node/10188986906":[800.564107,164.907636,838.032454],"node/10557655766":[916.255308,175.510816,1042.773009],"node/10557663174":[982.96592,55.451909,1054.313275],"node/10745313424":[4795.996463,722.746152,2660.671259],"node/11337049911":[3590.231096,81.484453,1279.157411],"node/11394211469":[3102.521726,13.162081,1295.052617],"node/11405637244":[3553.845922,49.752191,1259.802482],"node/11578451908":[1250.202947,221.578507,752.703477],"node/11778292649":[1564.090904,350.28324,2074.093667],"node/11878630879":[611.383796,110.080516,837.706295],"node/11878633338":[2399.101524,104.094454,709.062878],"node/11878641454":[603.108291,47.586963,1164.038688],"node/11878642606":[518.933122,179.053758,938.800266],"node/11878659444":[2630.05209,81.91161,1493.657812],"node/11878661782":[899.566146,142.54794,898.002314],"node/11878675946":[1316.10047,23.113013,2577.949932],"node/11878676583":[458.166899,85.526946,603.500235],"node/11878679140":[573.051441,41.700027,977.251955],"node/11878684983":[1373.603704,56.049775,358.299109],"node/11878686074":[4063.607767,427.098418,2001.738109],"node/11878687400":[993.586551,78.087072,1365.351974],"node/11878691282":[4582.245931,703.667646,2669.72522],"node/11878697704":[338.31961,129.530417,1427.033917],"node/11878701669":[1169.192257,303.936713,863.538741],"node/11878701671":[754.767771,89.815488,376.099598],"node/11878704271":[3410.460143,54.422618,1801.736057],"node/11878706387":[3450.862191,24.654849,1208.070808],"node/11919789937":[2762.411178,25.078268,838.997145],"node/12077687102":[516.863844,133.846506,844.897038],"node/12131205902":[968.717408,223.255891,146.38789],"node/12145093664":[984.677079,24.89464,1228.311772],"node/12361068530":[137.862982,67.438749,485.411812],"node/13167094252":[933.65931,165.212831,658.013571],"node/13396869002":[1257.28824,53.770864,2483.270982],"node/13457385001":[657.276095,22.439948,1145.020669],"node/13457634801":[659.405728,23.202874,1145.529857],"node/13457661201":[640.2339,49.547383,1211.58808],"node/13653776549":[2917.135584,8.317072,1213.905514],"node/13672124348":[416.720518,76.268328,522.547],"node/13919378024":[3478.605264,1109.145289,2572.09669],"node/13999358254":[4044.843475,812.465391,1983.746612],"node/14078084601":[509.061009,91.113853,603.735619],"node/14078085001":[429.354533,40.697012,581.043308],"node/14078091201":[960.276702,219.472636,631.52034],"node/14078091301":[976.573422,229.270916,630.356856],"node/14104829662":[4049.439923,8.062324,1011.670848]};
+// Koordinat perkiraan: ubah lewat kolom Lintang/Bujur atau tombol tambah destinasi.
+const DEF=[
+['Masjid Assyifa','Tempat ibadah',-6.1450,106.7050,[4004.16,843.35,2584.76]],
+['Midiatama Academy','Sekolah',-6.1880,106.7390,[2411.37,163.86,1365.86]],
+['Paroki St Petrus & Paulus','Tempat ibadah',-6.1680,106.7720,[185.72,283.36,543.83]],
+['Permata Surya 1 Community Center','Pusat komunitas',-6.1360,106.7570,[731.14,90.92,512.74]],
+['RA-MI-MTS Darul Ulum','Sekolah',-6.1560,106.7200,[2209.50,29.90,1168.97]],
+['Rumah Sakit Ibu dan Anak Ibnu Sina','Rumah sakit',-6.1750,106.7480,[1639.40,99.74,312.83]],
+['SMP, SMK Ma\'arif','Sekolah',-6.1990,106.7260,[1982.26,73.82,398.15]],
+['SMPN 69','Sekolah',-6.1230,106.7380,[3735.73,48.42,847.60]],
+['TK-SD Elo 1','Sekolah',-6.1900,106.7650,[787.11,120.06,637.07]],
+['Vihara Ratana Graha','Tempat ibadah',-6.1620,106.7600,[2088.83,64.22,291.50]]];
+const mk=()=>DEF.map((d,i)=>({id:i+1,name:d[0],type:d[1],lat:d[2],lng:d[3],c:[null,...d[4]]}));
+let S={alts:mk(),next:11},R=null,dirty=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.alts)&&s.alts.length>=2)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=4)=>Number(x).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 
-      // ---- perhitungan Shannon Entropy + TOPSIS ----
-      function compute() {
-        const A = S.alts,
-          m = A.length;
-        const act = CR.map((c, j) => j).filter((j) =>
-          A.every((a) => a.c[j] !== null && a.c[j] !== "" && !isNaN(a.c[j])),
-        );
-        const k = 1 / Math.log(m);
-        const sums = act.map((j) => A.reduce((s, a) => s + a.c[j], 0));
-        const e = act.map((j, t) => {
-          let s = 0;
-          A.forEach((a) => {
-            const p = sums[t] > 0 ? a.c[j] / sums[t] : 0;
-            if (p > 0) s += p * Math.log(p);
-          });
-          return -k * s;
-        });
-        const d = e.map((x) => 1 - x),
-          ds = d.reduce((a, b) => a + b, 0);
-        const w =
-          ds > 1e-12 ? d.map((x) => x / ds) : d.map(() => 1 / act.length);
-        const norm = act.map(
-          (j) => Math.sqrt(A.reduce((s, a) => s + a.c[j] ** 2, 0)) || 1,
-        );
-        const Y = A.map((a) => act.map((j, t) => (w[t] * a.c[j]) / norm[t]));
-        const best = [],
-          worst = [];
-        act.forEach((j, t) => {
-          const col = Y.map((r) => r[t]),
-            mx = Math.max(...col),
-            mn = Math.min(...col);
-          best.push(CR[j].b ? mx : mn);
-          worst.push(CR[j].b ? mn : mx);
-        });
-        const rows = A.map((a, i) => {
-          const dp = Math.sqrt(
-              Y[i].reduce((s, y, t) => s + (y - best[t]) ** 2, 0),
-            ),
-            dn = Math.sqrt(
-              Y[i].reduce((s, y, t) => s + (y - worst[t]) ** 2, 0),
-            );
-          return {
-            id: a.id,
-            name: a.name,
-            type: a.type,
-            lat: a.lat,
-            lng: a.lng,
-            dp,
-            dn,
-            v: dp + dn ? dn / (dp + dn) : 0,
-          };
-        });
-        rows.sort((x, y) => y.v - x.v).forEach((r, i) => (r.rank = i + 1));
-        return { act, e, d, w, best, worst, rows };
-      }
-      function recalc() {
-        R = compute();
-        dirty = false;
-        $("dirty").classList.remove("on");
-        renderRank();
-        renderMap();
-      }
-      function markDirty() {
-        dirty = true;
-        $("dirty").classList.add("on");
-        save();
-      }
+// ---- perhitungan Shannon Entropy + TOPSIS ----
+function compute(){
+ const A=S.alts,m=A.length;
+ const act=CR.map((c,j)=>j).filter(j=>A.every(a=>a.c[j]!==null&&a.c[j]!==''&&!isNaN(a.c[j])));
+ const k=1/Math.log(m);
+ const sums=act.map(j=>A.reduce((s,a)=>s+a.c[j],0));
+ const e=act.map((j,t)=>{let s=0;A.forEach(a=>{const p=sums[t]>0?a.c[j]/sums[t]:0;if(p>0)s+=p*Math.log(p)});return -k*s});
+ const d=e.map(x=>1-x),ds=d.reduce((a,b)=>a+b,0);
+ const w=ds>1e-12?d.map(x=>x/ds):d.map(()=>1/act.length);
+ const norm=act.map(j=>Math.sqrt(A.reduce((s,a)=>s+a.c[j]**2,0))||1);
+ const Y=A.map(a=>act.map((j,t)=>w[t]*a.c[j]/norm[t]));
+ const best=[],worst=[];
+ act.forEach((j,t)=>{const col=Y.map(r=>r[t]),mx=Math.max(...col),mn=Math.min(...col);
+  best.push(CR[j].b?mx:mn);worst.push(CR[j].b?mn:mx)});
+ const rows=A.map((a,i)=>{
+  const dp=Math.sqrt(Y[i].reduce((s,y,t)=>s+(y-best[t])**2,0)),dn=Math.sqrt(Y[i].reduce((s,y,t)=>s+(y-worst[t])**2,0));
+  return{id:a.id,name:a.name,type:a.type,lat:a.lat,lng:a.lng,dp,dn,v:(dp+dn)?dn/(dp+dn):0}});
+ rows.sort((x,y)=>y.v-x.v).forEach((r,i)=>r.rank=i+1);
+ return{act,e,d,w,best,worst,rows};
+}
+function recalc(){R=compute();dirty=false;$('dirty').classList.remove('on');renderRank();renderMap()}
+function markDirty(){dirty=true;$('dirty').classList.add('on');save()}
 
-      // ---- validasi ----
-      function parseVal(s, j) {
-        s = String(s).trim().replace(",", ".");
-        const lab = "C" + (j + 2);
-        if (s === "")
-          return j === 0 ? { v: null } : { err: lab + " wajib diisi." };
-        if (!/^-?\d+(\.\d+)?$/.test(s))
-          return { err: lab + " harus berupa angka (contoh: 1250.5)." };
-        const v = Number(s);
-        if (v < 0) return { err: lab + " tidak boleh negatif." };
-        if (j > 0 && v === 0) return { err: lab + " harus lebih dari 0." };
-        return { v };
-      }
-      function parseGeo(s, lo, hi, lab) {
-        s = String(s).trim().replace(",", ".");
-        if (!/^-?\d+(\.\d+)?$/.test(s))
-          return { err: lab + " harus berupa angka." };
-        const v = Number(s);
-        if (v < lo || v > hi)
-          return { err: lab + " harus di antara " + lo + " dan " + hi + "." };
-        return { v };
-      }
+// ---- validasi ----
+function parseVal(s,j){
+ s=String(s).trim().replace(',','.');
+ const lab='C'+(j+2);
+ if(s==='')return j===0?{v:null}:{err:lab+' wajib diisi.'};
+ if(!/^-?\d+(\.\d+)?$/.test(s))return{err:lab+' harus berupa angka (contoh: 1250.5).'};
+ const v=Number(s);
+ if(v<0)return{err:lab+' tidak boleh negatif.'};
+ if(j>0&&v===0)return{err:lab+' harus lebih dari 0.'};
+ return{v};
+}
+function parseGeo(s,lo,hi,lab){
+ s=String(s).trim().replace(',','.');
+ if(!/^-?\d+(\.\d+)?$/.test(s))return{err:lab+' harus berupa angka.'};
+ const v=Number(s);
+ if(v<lo||v>hi)return{err:lab+' harus di antara '+lo+' dan '+hi+'.'};
+ return{v};
+}
 
-      // ---- halaman penilaian ----
-      function renderTbl() {
-        const del = S.alts.length <= 2;
-        $("tbl").innerHTML =
-          "<tr><th>Kode</th><th>Nama lokasi</th><th>Lintang</th><th>Bujur</th>" +
-          CR.map(
-            (c) =>
-              "<th>" + c.k + " " + (c.b ? "(benefit)" : "(cost)") + "</th>",
-          ).join("") +
-          "<th></th></tr>" +
-          S.alts
-            .map(
-              (a, i) =>
-                "<tr><td>A" +
-                (i + 1) +
-                '</td><td class="nm"><input data-i="' +
-                i +
-                '" data-f="name" value="' +
-                esc(a.name) +
-                '" aria-label="Nama"></td>' +
-                '<td><input data-i="' +
-                i +
-                '" data-f="lat" value="' +
-                a.lat +
-                '"></td><td><input data-i="' +
-                i +
-                '" data-f="lng" value="' +
-                a.lng +
-                '"></td>' +
-                a.c
-                  .map(
-                    (v, j) =>
-                      '<td><input data-i="' +
-                      i +
-                      '" data-f="c' +
-                      j +
-                      '" value="' +
-                      (v === null ? "" : v) +
-                      '" placeholder="' +
-                      (j ? "" : "DEMNAS") +
-                      '"></td>',
-                  )
-                  .join("") +
-                '<td><button class="x" data-del="' +
-                i +
-                '" ' +
-                (del
-                  ? 'disabled title="Minimal 2 destinasi"'
-                  : 'title="Hapus"') +
-                ">&times;</button></td></tr>",
-            )
-            .join("");
-      }
-      $("tbl").addEventListener("change", (e) => {
-        const t = e.target;
-        if (!t.dataset.f) return;
-        const a = S.alts[t.dataset.i],
-          fd = t.dataset.f;
-        let r;
-        if (fd === "name") {
-          if (!t.value.trim()) {
-            r = { err: "Nama lokasi tidak boleh kosong." };
-          } else r = { v: t.value.trim() };
-        } else if (fd === "lat") r = parseGeo(t.value, -90, 90, "Lintang");
-        else if (fd === "lng") r = parseGeo(t.value, -180, 180, "Bujur");
-        else r = parseVal(t.value, +fd[1]);
-        if (r.err) {
-          t.classList.add("bad");
-          $("err").textContent =
-            "Baris A" +
-            (+t.dataset.i + 1) +
-            ": " +
-            r.err +
-            " Nilai lama dipertahankan.";
-          t.value =
-            fd[0] === "c" && fd.length == 2 ? (a.c[+fd[1]] ?? "") : a[fd];
-          return;
-        }
-        t.classList.remove("bad");
-        $("err").textContent = "";
-        if (fd[0] === "c" && fd.length === 2) a.c[+fd[1]] = r.v;
-        else a[fd] = r.v;
-        markDirty();
-      });
-      $("tbl").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-del]");
-        if (!b || b.disabled) return;
-        const a = S.alts[b.dataset.del];
-        if (S.alts.length <= 2) {
-          $("err").textContent = "Minimal harus tersisa 2 destinasi.";
-          return;
-        }
-        if (!confirm('Hapus "' + a.name + '"?')) return;
-        S.alts.splice(b.dataset.del, 1);
-        renderTbl();
-        markDirty();
-      });
-      $("calc").onclick = () => {
-        $("err").textContent = "";
-        recalc();
-        save();
-      };
-      $("reset").onclick = () => {
-        if (confirm("Kembalikan semua data ke nilai laporan?")) {
-          S = { alts: mk(), next: 11 };
-          renderTbl();
-          recalc();
-          save();
-        }
-      };
+// ---- halaman penilaian ----
+function renderTbl(){
+ const del=S.alts.length<=2;
+ $('tbl').innerHTML='<tr><th>Kode</th><th>Nama lokasi</th><th>Lintang</th><th>Bujur</th>'+CR.map(c=>'<th>'+c.k+' '+(c.b?'(benefit)':'(cost)')+'</th>').join('')+'<th></th></tr>'+
+ S.alts.map((a,i)=>'<tr><td>A'+(i+1)+'</td><td class="nm"><input data-i="'+i+'" data-f="name" value="'+esc(a.name)+'" aria-label="Nama"></td>'+
+ '<td><input data-i="'+i+'" data-f="lat" value="'+a.lat+'"></td><td><input data-i="'+i+'" data-f="lng" value="'+a.lng+'"></td>'+
+ a.c.map((v,j)=>'<td><input data-i="'+i+'" data-f="c'+j+'" value="'+(v===null?'':v)+'" placeholder="'+(j?'':'DEMNAS')+'"></td>').join('')+
+ '<td><button class="x" data-del="'+i+'" '+(del?'disabled title="Minimal 2 destinasi"':'title="Hapus"')+'>&times;</button></td></tr>').join('');
+}
+$('tbl').addEventListener('change',e=>{
+ const t=e.target;if(!t.dataset.f)return;
+ const a=S.alts[t.dataset.i],fd=t.dataset.f;let r;
+ if(fd==='name'){if(!t.value.trim()){r={err:'Nama lokasi tidak boleh kosong.'}}else r={v:t.value.trim()}}
+ else if(fd==='lat')r=parseGeo(t.value,-90,90,'Lintang');
+ else if(fd==='lng')r=parseGeo(t.value,-180,180,'Bujur');
+ else r=parseVal(t.value,+fd[1]);
+ if(r.err){t.classList.add('bad');$('err').textContent='Baris A'+(+t.dataset.i+1)+': '+r.err+' Nilai lama dipertahankan.';
+  t.value=fd[0]==='c'&&fd.length==2?(a.c[+fd[1]]??''):a[fd];return}
+ t.classList.remove('bad');$('err').textContent='';
+ if(fd[0]==='c'&&fd.length===2)a.c[+fd[1]]=r.v;else a[fd]=r.v;
+ markDirty();
+});
+$('tbl').addEventListener('click',e=>{
+ const b=e.target.closest('[data-del]');if(!b||b.disabled)return;
+ const a=S.alts[b.dataset.del];
+ if(S.alts.length<=2){$('err').textContent='Minimal harus tersisa 2 destinasi.';return}
+ if(!confirm('Hapus "'+a.name+'"?'))return;
+ S.alts.splice(b.dataset.del,1);renderTbl();markDirty();
+});
+$('calc').onclick=()=>{$('err').textContent='';recalc();save()};
+$('reset').onclick=()=>{if(confirm('Kembalikan semua data ke nilai laporan?')){S={alts:mk(),next:11};renderTbl();recalc();save()}};
 
-      // ---- halaman ranking ----
-      function renderRank() {
-        const used = R.act.map((j) => CR[j].k).join(", ");
-        $("usedNote").textContent =
-          "Kriteria yang dipakai: " +
-          used +
-          ". " +
-          (R.act.includes(0)
-            ? ""
-            : "C2 belum terisi di semua destinasi, jadi belum ikut dihitung. Setelah elevasi DEMNAS diisi, hitung ulang.");
-        $("rtbl").innerHTML =
-          "<tr><th>Peringkat</th><th>Kode</th><th>Nama lokasi</th><th>D+</th><th>D-</th><th>V</th></tr>" +
-          R.rows
-            .map(
-              (r) =>
-                '<tr><td><span class="rk">' +
-                r.rank +
-                "</span></td><td>A" +
-                r.id +
-                "</td><td>" +
-                esc(r.name) +
-                "</td><td>" +
-                f(r.dp, 5) +
-                "</td><td>" +
-                f(r.dn, 5) +
-                "</td><td><b>" +
-                f(r.v) +
-                "</b></td></tr>",
-            )
-            .join("");
-        const mx = Math.max(...R.rows.map((r) => r.v)) || 1;
-        $("bars").innerHTML = R.rows
-          .map(
-            (r) =>
-              '<div class="b"><span>' +
-              r.rank +
-              ". " +
-              esc(r.name) +
-              '</span><div class="t"><i style="width:' +
-              (r.v / mx) * 100 +
-              '%"></i></div><b>' +
-              f(r.v, 3) +
-              "</b></div>",
-          )
-          .join("");
-        $("wtbl").innerHTML =
-          "<tr><th>Kriteria</th><th>Sifat</th><th>ej</th><th>dj</th><th>wj</th><th>Persentase</th></tr>" +
-          R.act
-            .map(
-              (j, t) =>
-                "<tr><td>" +
-                CR[j].k +
-                " " +
-                CR[j].n +
-                "</td><td>" +
-                (CR[j].b ? "Benefit" : "Cost") +
-                "</td><td>" +
-                f(R.e[t]) +
-                "</td><td>" +
-                f(R.d[t]) +
-                "</td><td>" +
-                f(R.w[t]) +
-                "</td><td>" +
-                f(R.w[t] * 100, 2) +
-                "%</td></tr>",
-            )
-            .join("");
-        $("itbl").innerHTML =
-          "<tr><th>Kriteria</th><th>A+ (terbaik)</th><th>A- (terburuk)</th></tr>" +
-          R.act
-            .map(
-              (j, t) =>
-                "<tr><td>" +
-                CR[j].k +
-                " " +
-                CR[j].n +
-                "</td><td>" +
-                f(R.best[t], 5) +
-                "</td><td>" +
-                f(R.worst[t], 5) +
-                "</td></tr>",
-            )
-            .join("");
-      }
+// ---- halaman ranking ----
+function renderRank(){
+ const used=R.act.map(j=>CR[j].k).join(', ');
+ $('usedNote').textContent='Kriteria yang dipakai: '+used+'. '+(R.act.includes(0)?'':'C2 belum terisi di semua destinasi, jadi belum ikut dihitung. Setelah elevasi DEMNAS diisi, hitung ulang.');
+ $('rtbl').innerHTML='<tr><th>Peringkat</th><th>Kode</th><th>Nama lokasi</th><th>D+</th><th>D-</th><th>V</th></tr>'+
+  R.rows.map(r=>'<tr><td><span class="rk">'+r.rank+'</span></td><td>A'+r.id+'</td><td>'+esc(r.name)+'</td><td>'+f(r.dp,5)+'</td><td>'+f(r.dn,5)+'</td><td><b>'+f(r.v)+'</b></td></tr>').join('');
+ const mx=Math.max(...R.rows.map(r=>r.v))||1;
+ $('bars').innerHTML=R.rows.map(r=>'<div class="b"><span>'+r.rank+'. '+esc(r.name)+'</span><div class="t"><i style="width:'+(r.v/mx*100)+'%"></i></div><b>'+f(r.v,3)+'</b></div>').join('');
+ $('wtbl').innerHTML='<tr><th>Kriteria</th><th>Sifat</th><th>ej</th><th>dj</th><th>wj</th><th>Persentase</th></tr>'+
+  R.act.map((j,t)=>'<tr><td>'+CR[j].k+' '+CR[j].n+'</td><td>'+(CR[j].b?'Benefit':'Cost')+'</td><td>'+f(R.e[t])+'</td><td>'+f(R.d[t])+'</td><td>'+f(R.w[t])+'</td><td>'+f(R.w[t]*100,2)+'%</td></tr>').join('');
+ $('itbl').innerHTML='<tr><th>Kriteria</th><th>A+ (terbaik)</th><th>A- (terburuk)</th></tr>'+
+  R.act.map((j,t)=>'<tr><td>'+CR[j].k+' '+CR[j].n+'</td><td>'+f(R.best[t],5)+'</td><td>'+f(R.worst[t],5)+'</td></tr>').join('');
+}
 
-      // ---- peta WebGIS ----
-      let map = null,
-        layer = null,
-        mks = {};
-      function initMap() {
-        if (map || typeof L === "undefined") {
-          if (typeof L === "undefined")
-            $("map").innerHTML =
-              '<p style="padding:20px">Leaflet gagal dimuat. Cek koneksi internet.</p>';
-          return;
-        }
-        map = L.map("map").setView([-6.16, 106.74], 12);
-        const esri = L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-          { maxZoom: 19, attribution: "Tiles &copy; Esri" },
-        );
-        const sat = L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-          { maxZoom: 19, attribution: "Tiles &copy; Esri" },
-        );
-        const osm = L.tileLayer(
-          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-          { maxZoom: 19, attribution: "&copy; OpenStreetMap" },
-        );
-        const topo = L.tileLayer(
-          "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-          { maxZoom: 17, attribution: "&copy; OpenTopoMap" },
-        );
-        esri.addTo(map);
-        L.control
-          .layers({
-            "Jalan (Esri)": esri,
-            "Satelit (Esri)": sat,
-            OpenStreetMap: osm,
-            Topografi: topo,
-          })
-          .addTo(map);
-        layer = L.layerGroup().addTo(map);
-        renderMap();
-      }
-      function renderMap() {
-        $("mlist").innerHTML =
-          "<h2>Daftar destinasi</h2>" +
-          R.rows
-            .map(
-              (r) =>
-                '<div class="li" data-id="' +
-                r.id +
-                '"><span class="rk">' +
-                r.rank +
-                "</span><div>" +
-                esc(r.name) +
-                "<small>" +
-                esc(r.type || "") +
-                " · V " +
-                f(r.v, 4) +
-                "</small></div></div>",
-            )
-            .join("");
-        if (!map) return;
-        layer.clearLayers();
-        mks = {};
-        const pts = [];
-        R.rows.forEach((r) => {
-          const ic = L.divIcon({
-            className: "",
-            html:
-              '<div class="pin' +
-              (r.rank === 1 ? " top" : "") +
-              '">' +
-              r.rank +
-              "</div>",
-            iconSize: [30, 30],
-            iconAnchor: [15, 15],
-          });
-          const m = L.marker([r.lat, r.lng], { icon: ic }).addTo(layer);
-          m.bindPopup(
-            "<b>" +
-              esc(r.name) +
-              "</b><br>" +
-              esc(r.type || "") +
-              "<br>Peringkat " +
-              r.rank +
-              "<br>V = " +
-              f(r.v) +
-              "<br>D+ " +
-              f(r.dp, 5) +
-              " / D- " +
-              f(r.dn, 5),
-          );
-          mks[r.id] = m;
-          pts.push([r.lat, r.lng]);
-        });
-        if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
-      }
-      $("mlist").addEventListener("click", (e) => {
-        const li = e.target.closest(".li");
-        if (!li || !map) return;
-        const m = mks[li.dataset.id];
-        map.flyTo(m.getLatLng(), 15);
-        m.openPopup();
-      });
+// ---- peta WebGIS ----
+let map=null,layer=null,mks={};
+function initMap(){
+ if(map||typeof L==='undefined'){if(typeof L==='undefined')$('map').innerHTML='<p style="padding:20px">Leaflet gagal dimuat. Cek koneksi internet.</p>';return}
+ map=L.map('map').setView([-6.16,106.74],12);
+ const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'});
+ const topo=L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap'});
+ esri.addTo(map);
+ L.control.layers({'Jalan (Esri)':esri,'Satelit (Esri)':sat,'OpenStreetMap':osm,'Topografi':topo}).addTo(map);
+ layer=L.layerGroup().addTo(map);renderMap();
+}
+function renderMap(){
+ $('mlist').innerHTML='<h2>Daftar destinasi</h2>'+R.rows.map(r=>'<div class="li" data-id="'+r.id+'"><span class="rk">'+r.rank+'</span><div>'+esc(r.name)+'<small>'+esc(r.type||'')+' · V '+f(r.v,4)+'</small></div></div>').join('');
+ if(!map)return;
+ layer.clearLayers();mks={};const pts=[];
+ R.rows.forEach(r=>{
+  const ic=L.divIcon({className:'',html:'<div class="pin'+(r.rank===1?' top':'')+'">'+r.rank+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
+  const m=L.marker([r.lat,r.lng],{icon:ic}).addTo(layer);
+  m.bindPopup('<b>'+esc(r.name)+'</b><br>'+esc(r.type||'')+'<br>Peringkat '+r.rank+'<br>V = '+f(r.v)+'<br>D+ '+f(r.dp,5)+' / D- '+f(r.dn,5));
+  mks[r.id]=m;pts.push([r.lat,r.lng]);
+ });
+ if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:14});
+}
+$('mlist').addEventListener('click',e=>{
+ const li=e.target.closest('.li');if(!li||!map)return;
+ const m=mks[li.dataset.id];map.flyTo(m.getLatLng(),15);m.openPopup();
+});
 
-      // ---- dialog tambah destinasi ----
-      let pick = {};
-      $("add").onclick = () => {
-        ["q", "dn", "dlat", "dlng", "d0", "d1", "d2", "d3"].forEach((i) => {
-          $(i).value = "";
-          $(i).classList.remove("bad");
-        });
-        $("sres").innerHTML = "";
-        $("derr").textContent = "";
-        pick = {};
-        $("dlg").showModal();
-      };
-      $("dcancel").onclick = () => $("dlg").close();
-      $("sbtn").onclick = async () => {
-        const q = $("q").value.trim();
-        if (!q) {
-          $("sres").textContent = "Ketik nama tempat dulu.";
-          return;
-        }
-        $("sres").textContent = "Mencari...";
-        try {
-          const u =
-            "https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&viewbox=106.66,-6.08,106.82,-6.24&bounded=1&q=" +
-            encodeURIComponent(q);
-          const r = await (await fetch(u)).json();
-          if (!r.length) {
-            $("sres").textContent =
-              "Tidak ada hasil di area Jakarta Barat. Coba kata kunci lain atau isi koordinat manual.";
-            return;
-          }
-          $("sres").innerHTML = r
-            .map(
-              (x, i) =>
-                '<div class="res" data-k="' +
-                i +
-                '">' +
-                esc(x.display_name) +
-                "</div>",
-            )
-            .join("");
-          pick.r = r;
-        } catch (e) {
-          $("sres").textContent =
-            "Pencarian gagal (perlu internet). Isi nama dan koordinat manual.";
-        }
-      };
-      $("sres").addEventListener("click", (e) => {
-        const d = e.target.closest(".res");
-        if (!d || !pick.r) return;
-        const x = pick.r[d.dataset.k];
-        $("dn").value = x.display_name.split(",")[0];
-        $("dlat").value = (+x.lat).toFixed(6);
-        $("dlng").value = (+x.lon).toFixed(6);
-        const c35 =
-          C35_DATA[
-            String(x.osm_type || "").toLowerCase() +
-              "/" +
-              String(x.osm_id || "")
-          ];
-        $("d1").value = c35 ? String(c35[0]) : "";
-        $("d2").value = c35 ? String(c35[1]) : "";
-        $("d3").value = c35 ? String(c35[2]) : "";
-        pick.type = x.type || "";
-      });
-      $("dsave").onclick = () => {
-        const errs = [];
-        ["dn", "dlat", "dlng", "d0", "d1", "d2", "d3"].forEach((i) =>
-          $(i).classList.remove("bad"),
-        );
-        const name = $("dn").value.trim();
-        if (!name) {
-          errs.push("Nama lokasi wajib diisi.");
-          $("dn").classList.add("bad");
-        }
-        const la = parseGeo($("dlat").value, -90, 90, "Lintang"),
-          lo = parseGeo($("dlng").value, -180, 180, "Bujur");
-        if (la.err) {
-          errs.push(la.err);
-          $("dlat").classList.add("bad");
-        }
-        if (lo.err) {
-          errs.push(lo.err);
-          $("dlng").classList.add("bad");
-        }
-        const c = [0, 1, 2, 3].map((j) => {
-          const r = parseVal($("d" + j).value, j);
-          if (r.err) {
-            errs.push(r.err);
-            $("d" + j).classList.add("bad");
-          }
-          return r.v;
-        });
-        if (errs.length) {
-          $("derr").textContent = errs.join("\n");
-          return;
-        }
-        S.alts.push({
-          id: S.next++,
-          name,
-          type: pick.type || "Lainnya",
-          lat: la.v,
-          lng: lo.v,
-          c,
-        });
-        $("dlg").close();
-        renderTbl();
-        markDirty();
-      };
+// ---- dialog tambah destinasi ----
+let pick={};
+$('add').onclick=()=>{['q','dn','dlat','dlng','d0','d1','d2','d3'].forEach(i=>{$(i).value='';$(i).classList.remove('bad')});$('sres').innerHTML='';$('derr').textContent='';pick={};$('dlg').showModal()};
+$('dcancel').onclick=()=>$('dlg').close();
+$('sbtn').onclick=async()=>{
+ const q=$('q').value.trim();if(!q){$('sres').textContent='Ketik nama tempat dulu.';return}
+ $('sres').textContent='Mencari...';
+ try{
+  const u='https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&viewbox=106.66,-6.08,106.82,-6.24&bounded=1&q='+encodeURIComponent(q);
+  const r=await (await fetch(u)).json();
+  if(!r.length){$('sres').textContent='Tidak ada hasil di area Jakarta Barat. Coba kata kunci lain atau isi koordinat manual.';return}
+  $('sres').innerHTML=r.map((x,i)=>'<div class="res" data-k="'+i+'">'+esc(x.display_name)+'</div>').join('');
+  pick.r=r;
+ }catch(e){$('sres').textContent='Pencarian gagal (perlu internet). Isi nama dan koordinat manual.'}
+};
+$('sres').addEventListener('click',e=>{
+ const d=e.target.closest('.res');if(!d||!pick.r)return;
+ const x=pick.r[d.dataset.k];
+ $('dn').value=x.display_name.split(',')[0];$('dlat').value=(+x.lat).toFixed(6);$('dlng').value=(+x.lon).toFixed(6);
+ const c35=C35_DATA[String(x.osm_type||'').toLowerCase()+'/'+String(x.osm_id||'')];
+ $('d1').value=c35?String(c35[0]):'';$('d2').value=c35?String(c35[1]):'';$('d3').value=c35?String(c35[2]):'';
+ pick.type=x.type||'';
+});
+$('dsave').onclick=()=>{
+ const errs=[];['dn','dlat','dlng','d0','d1','d2','d3'].forEach(i=>$(i).classList.remove('bad'));
+ const name=$('dn').value.trim();if(!name){errs.push('Nama lokasi wajib diisi.');$('dn').classList.add('bad')}
+ const la=parseGeo($('dlat').value,-90,90,'Lintang'),lo=parseGeo($('dlng').value,-180,180,'Bujur');
+ if(la.err){errs.push(la.err);$('dlat').classList.add('bad')}if(lo.err){errs.push(lo.err);$('dlng').classList.add('bad')}
+ const c=[0,1,2,3].map(j=>{const r=parseVal($('d'+j).value,j);if(r.err){errs.push(r.err);$('d'+j).classList.add('bad')}return r.v});
+ if(errs.length){$('derr').textContent=errs.join('\n');return}
+ S.alts.push({id:S.next++,name,type:pick.type||'Lainnya',lat:la.v,lng:lo.v,c});
+ $('dlg').close();renderTbl();markDirty();
+};
 
-      // ---- navigasi ----
-      $("nav").addEventListener("click", (e) => {
-        const b = e.target.closest("button");
-        if (!b) return;
-        document
-          .querySelectorAll("nav button")
-          .forEach((x) => x.classList.toggle("on", x === b));
-        document
-          .querySelectorAll(".page")
-          .forEach((p) => p.classList.toggle("on", p.id === b.dataset.p));
-        if (b.dataset.p === "peta") {
-          initMap();
-          if (map) setTimeout(() => map.invalidateSize(), 50);
-        }
-      });
+// ---- navigasi ----
+$('nav').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+ if(b.dataset.p==='peta'){initMap();if(map)setTimeout(()=>map.invalidateSize(),50)}
+});
 
-      renderTbl();
-      recalc();
-    </script>
-  </body>
+renderTbl();recalc();
+</script>
+</body>
 </html>
