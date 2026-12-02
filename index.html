@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvakuasiJakbar – SPK Titik Evakuasi Banjir</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--g:#416a35;--gd:#2f4f27;--cream:#f4f1e1;--card:#fbf9ee;--gold:#e5a50f;--ink:#23301f;--line:#c9c88f;--bad:#b3261e;--mut:#5d6b55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:18px 20px 0;border-bottom:6px dotted var(--gd)}
+header h1{margin:0;font-size:22px}header p{margin:2px 0 12px;color:#dfe7c9;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:#dfe7c9;padding:10px 16px;font:inherit;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:var(--cream);color:var(--gd)}
+main{max-width:1150px;margin:0 auto;padding:20px}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card.dk{background:var(--g);color:#fff;border-color:var(--gd)}
+h2{margin:0 0 4px;font-size:18px;color:var(--gd)}.dk h2{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--gd);font-weight:700;background:#efecd3}
+td input{width:100%;min-width:76px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+td input.bad,.field input.bad{border-color:var(--bad);background:#fdeceb}
+td.nm input{min-width:170px}
+button.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.gold{background:var(--gold);color:#2b2200}
+button.btn.ghost{background:transparent;color:var(--gd);border:1px solid var(--g)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.x{background:transparent;border:0;color:var(--bad);cursor:pointer;font-size:18px}
+button.x:disabled{color:#aaa;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0;white-space:pre-line}
+.warn{background:#fff3cf;border:1px solid var(--gold);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px;display:none}
+.warn.on{display:block}
+.note{background:#e7efd9;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.bars .b{display:grid;grid-template-columns:minmax(120px,210px) 1fr 56px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars .t{height:20px;background:#e3e0c2;border-radius:6px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--g);border-radius:6px}
+.bars .b:first-child .t i{background:var(--gold)}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2b2200;font-weight:700;font-size:13px}
+.maprow{display:grid;grid-template-columns:1fr 300px;gap:16px}
+#map{height:520px;border-radius:14px;border:1px solid var(--line);background:#dfe6cf}
+.list{max-height:520px;overflow:auto}
+.li{display:flex;gap:10px;align-items:center;padding:9px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.li:hover{background:#efecd3;border-color:var(--line)}
+.li small{color:var(--mut);display:block}
+.pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;border:3px solid var(--gold);box-shadow:0 1px 4px #0006}
+.pin.top{background:var(--gold);color:#2b2200;border-color:var(--gd)}
+dialog{border:2px solid var(--g);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:#0008}
+.field{display:grid;gap:3px;margin-bottom:10px;font-size:13px;font-weight:600}
+.field input{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400;background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;padding:8px 10px;cursor:pointer;font-size:13px;background:#fff}
+.res:hover{background:#efecd3}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@media(max-width:800px){.maprow{grid-template-columns:1fr}.bars .b{grid-template-columns:1fr 1fr 50px}}
+</style>
+</head>
+<body>
+<header>
+<h1>EvakuasiJakbar</h1>
+<p>Pemilihan titik evakuasi banjir di Jakarta Barat dengan Shannon Entropy dan TOPSIS</p>
+<nav id="nav">
+<button data-p="nilai" class="on">Penilaian</button>
+<button data-p="rank">Hasil Ranking</button>
+<button data-p="peta">Peta WebGIS</button>
+</nav>
+</header>
+<main>
+<section id="nilai" class="page on">
+<div class="warn" id="dirty">Data berubah. Klik <b>Hitung ulang</b> supaya ranking dan peta ikut diperbarui.</div>
+<div class="card">
+<h2>Nilai kriteria tiap destinasi</h2>
+<p class="sub">C2 elevasi (benefit, m), C3 jarak ke sungai (benefit, m), C4 jarak ke jalan utama (cost, m), C5 jarak ke permukiman (cost, m). Kosongkan C2 kalau DEMNAS belum diekstraksi: sistem hanya memakai kriteria yang terisi di semua destinasi.</p>
+<div class="scroll"><table id="tbl"></table></div>
+<p class="err" id="err"></p>
+<div class="row" style="margin-top:12px">
+<button class="btn gold" id="calc">Hitung ulang</button>
+<button class="btn" id="add">Tambah destinasi</button>
+<button class="btn ghost" id="reset">Kembalikan data laporan</button>
+</div>
+</div>
+</section>
+
+<section id="rank" class="page">
+<div class="note" id="usedNote"></div>
+<div class="card dk"><h2>Peringkat TOPSIS</h2>
+<p class="sub" style="color:#dfe7c9">Nilai preferensi V = D- / (D+ + D-). V terbesar menempati peringkat pertama.</p>
+<div class="scroll"><table id="rtbl" style="color:#23301f;background:var(--card);border-radius:10px"></table></div></div>
+<div class="card"><h2>Grafik nilai preferensi</h2><div class="bars" id="bars"></div></div>
+<div class="card"><h2>Bobot Shannon Entropy</h2>
+<p class="sub">Bobot dihitung dari sebaran nilai, bukan penilaian subjektif.</p>
+<div class="scroll"><table id="wtbl"></table></div></div>
+<div class="card"><h2>Solusi ideal</h2><div class="scroll"><table id="itbl"></table></div></div>
+</section>
+
+<section id="peta" class="page">
+<div class="maprow">
+<div id="map"></div>
+<div class="card list" id="mlist"></div>
+</div>
+<p class="sub">Marker diberi nomor sesuai peringkat. Klik marker atau daftar untuk melihat detail.</p>
+</section>
+</main>
+
+<dialog id="dlg">
+<h2>Tambah destinasi</h2>
+<p class="sub">Cari tempat lewat nama, lalu pilih hasilnya. Koordinat juga bisa diisi manual.</p>
+<div class="row" style="margin-bottom:8px"><input id="q" placeholder="Contoh: SMPN 69 Jakarta Barat" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">
+<button class="btn" id="sbtn" type="button">Cari</button></div>
+<div id="sres" style="max-height:150px;overflow:auto;margin-bottom:8px"></div>
+<div class="field"><label for="dn">Nama lokasi</label><input id="dn"></div>
+<div class="g2">
+<div class="field"><label for="dlat">Lintang</label><input id="dlat" inputmode="decimal"></div>
+<div class="field"><label for="dlng">Bujur</label><input id="dlng" inputmode="decimal"></div>
+<div class="field"><label for="d0">C2 elevasi (m, boleh kosong)</label><input id="d0" inputmode="decimal"></div>
+<div class="field"><label for="d1">C3 jarak ke sungai (m)</label><input id="d1" inputmode="decimal"></div>
+<div class="field"><label for="d2">C4 jarak ke jalan utama (m)</label><input id="d2" inputmode="decimal"></div>
+<div class="field"><label for="d3">C5 jarak ke permukiman (m)</label><input id="d3" inputmode="decimal"></div>
+</div>
+<p class="err" id="derr"></p>
+<div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dcancel" type="button">Batal</button><button class="btn gold" id="dsave" type="button">Simpan destinasi</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CR=[{k:'C2',n:'Elevasi',b:1},{k:'C3',n:'Jarak ke sungai',b:1},{k:'C4',n:'Jarak ke jalan utama',b:0},{k:'C5',n:'Jarak ke permukiman',b:0}];
+const KEY='evakuasi-jakbar-v1';
+// Koordinat perkiraan: ubah lewat kolom Lintang/Bujur atau tombol tambah destinasi.
+const DEF=[
+['Masjid Assyifa','Tempat ibadah',-6.1450,106.7050,[4004.16,190.72,1244.86]],
+['Midiatama Academy','Sekolah',-6.1880,106.7390,[2411.37,63.47,1144.23]],
+['Paroki St Petrus & Paulus','Tempat ibadah',-6.1680,106.7720,[185.72,181.91,550.52]],
+['Permata Surya 1 Community Center','Pusat komunitas',-6.1360,106.7570,[731.14,86.11,525.34]],
+['RA-MI-MTS Darul Ulum','Sekolah',-6.1560,106.7200,[2209.50,137.06,1285.79]],
+['RS Ibu dan Anak Ibnu Sina','Rumah sakit',-6.1750,106.7480,[1639.40,119.89,1082.35]],
+['SMP, SMK Ma\'arif','Sekolah',-6.1990,106.7260,[1982.26,60.37,1424.95]],
+['SMPN 69','Sekolah',-6.1230,106.7380,[3735.73,309.06,329.29]],
+['TK-SD Elo 1','Sekolah',-6.1900,106.7650,[787.11,44.79,901.45]],
+['Vihara Ratana Graha','Tempat ibadah',-6.1620,106.7600,[2088.83,119.30,909.22]]];
+const mk=()=>DEF.map((d,i)=>({id:i+1,name:d[0],type:d[1],lat:d[2],lng:d[3],c:[null,...d[4]]}));
+let S={alts:mk(),next:11},R=null,dirty=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.alts)&&s.alts.length>=2)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=4)=>Number(x).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---- perhitungan Shannon Entropy + TOPSIS ----
+function compute(){
+ const A=S.alts,m=A.length;
+ const act=CR.map((c,j)=>j).filter(j=>A.every(a=>a.c[j]!==null&&a.c[j]!==''&&!isNaN(a.c[j])));
+ const k=1/Math.log(m);
+ const sums=act.map(j=>A.reduce((s,a)=>s+a.c[j],0));
+ const e=act.map((j,t)=>{let s=0;A.forEach(a=>{const p=sums[t]>0?a.c[j]/sums[t]:0;if(p>0)s+=p*Math.log(p)});return -k*s});
+ const d=e.map(x=>1-x),ds=d.reduce((a,b)=>a+b,0);
+ const w=ds>1e-12?d.map(x=>x/ds):d.map(()=>1/act.length);
+ const norm=act.map(j=>Math.sqrt(A.reduce((s,a)=>s+a.c[j]**2,0))||1);
+ const Y=A.map(a=>act.map((j,t)=>w[t]*a.c[j]/norm[t]));
+ const best=[],worst=[];
+ act.forEach((j,t)=>{const col=Y.map(r=>r[t]),mx=Math.max(...col),mn=Math.min(...col);
+  best.push(CR[j].b?mx:mn);worst.push(CR[j].b?mn:mx)});
+ const rows=A.map((a,i)=>{
+  const dp=Math.sqrt(Y[i].reduce((s,y,t)=>s+(y-best[t])**2,0)),dn=Math.sqrt(Y[i].reduce((s,y,t)=>s+(y-worst[t])**2,0));
+  return{id:a.id,name:a.name,type:a.type,lat:a.lat,lng:a.lng,dp,dn,v:(dp+dn)?dn/(dp+dn):0}});
+ rows.sort((x,y)=>y.v-x.v).forEach((r,i)=>r.rank=i+1);
+ return{act,e,d,w,best,worst,rows};
+}
+function recalc(){R=compute();dirty=false;$('dirty').classList.remove('on');renderRank();renderMap()}
+function markDirty(){dirty=true;$('dirty').classList.add('on');save()}
+
+// ---- validasi ----
+function parseVal(s,j){
+ s=String(s).trim().replace(',','.');
+ const lab='C'+(j+2);
+ if(s==='')return j===0?{v:null}:{err:lab+' wajib diisi.'};
+ if(!/^-?\d+(\.\d+)?$/.test(s))return{err:lab+' harus berupa angka (contoh: 1250.5).'};
+ const v=Number(s);
+ if(v<0)return{err:lab+' tidak boleh negatif.'};
+ if(j>0&&v===0)return{err:lab+' harus lebih dari 0.'};
+ return{v};
+}
+function parseGeo(s,lo,hi,lab){
+ s=String(s).trim().replace(',','.');
+ if(!/^-?\d+(\.\d+)?$/.test(s))return{err:lab+' harus berupa angka.'};
+ const v=Number(s);
+ if(v<lo||v>hi)return{err:lab+' harus di antara '+lo+' dan '+hi+'.'};
+ return{v};
+}
+
+// ---- halaman penilaian ----
+function renderTbl(){
+ const del=S.alts.length<=2;
+ $('tbl').innerHTML='<tr><th>Kode</th><th>Nama lokasi</th><th>Lintang</th><th>Bujur</th>'+CR.map(c=>'<th>'+c.k+' '+(c.b?'(benefit)':'(cost)')+'</th>').join('')+'<th></th></tr>'+
+ S.alts.map((a,i)=>'<tr><td>A'+(i+1)+'</td><td class="nm"><input data-i="'+i+'" data-f="name" value="'+esc(a.name)+'" aria-label="Nama"></td>'+
+ '<td><input data-i="'+i+'" data-f="lat" value="'+a.lat+'"></td><td><input data-i="'+i+'" data-f="lng" value="'+a.lng+'"></td>'+
+ a.c.map((v,j)=>'<td><input data-i="'+i+'" data-f="c'+j+'" value="'+(v===null?'':v)+'" placeholder="'+(j?'':'DEMNAS')+'"></td>').join('')+
+ '<td><button class="x" data-del="'+i+'" '+(del?'disabled title="Minimal 2 destinasi"':'title="Hapus"')+'>&times;</button></td></tr>').join('');
+}
+$('tbl').addEventListener('change',e=>{
+ const t=e.target;if(!t.dataset.f)return;
+ const a=S.alts[t.dataset.i],fd=t.dataset.f;let r;
+ if(fd==='name'){if(!t.value.trim()){r={err:'Nama lokasi tidak boleh kosong.'}}else r={v:t.value.trim()}}
+ else if(fd==='lat')r=parseGeo(t.value,-90,90,'Lintang');
+ else if(fd==='lng')r=parseGeo(t.value,-180,180,'Bujur');
+ else r=parseVal(t.value,+fd[1]);
+ if(r.err){t.classList.add('bad');$('err').textContent='Baris A'+(+t.dataset.i+1)+': '+r.err+' Nilai lama dipertahankan.';
+  t.value=fd[0]==='c'&&fd.length==2?(a.c[+fd[1]]??''):a[fd];return}
+ t.classList.remove('bad');$('err').textContent='';
+ if(fd[0]==='c'&&fd.length===2)a.c[+fd[1]]=r.v;else a[fd]=r.v;
+ markDirty();
+});
+$('tbl').addEventListener('click',e=>{
+ const b=e.target.closest('[data-del]');if(!b||b.disabled)return;
+ const a=S.alts[b.dataset.del];
+ if(S.alts.length<=2){$('err').textContent='Minimal harus tersisa 2 destinasi.';return}
+ if(!confirm('Hapus "'+a.name+'"?'))return;
+ S.alts.splice(b.dataset.del,1);renderTbl();markDirty();
+});
+$('calc').onclick=()=>{$('err').textContent='';recalc();save()};
+$('reset').onclick=()=>{if(confirm('Kembalikan semua data ke nilai laporan?')){S={alts:mk(),next:11};renderTbl();recalc();save()}};
+
+// ---- halaman ranking ----
+function renderRank(){
+ const used=R.act.map(j=>CR[j].k).join(', ');
+ $('usedNote').textContent='Kriteria yang dipakai: '+used+'. '+(R.act.includes(0)?'':'C2 belum terisi di semua destinasi, jadi belum ikut dihitung. Setelah elevasi DEMNAS diisi, hitung ulang.');
+ $('rtbl').innerHTML='<tr><th>Peringkat</th><th>Kode</th><th>Nama lokasi</th><th>D+</th><th>D-</th><th>V</th></tr>'+
+  R.rows.map(r=>'<tr><td><span class="rk">'+r.rank+'</span></td><td>A'+r.id+'</td><td>'+esc(r.name)+'</td><td>'+f(r.dp,5)+'</td><td>'+f(r.dn,5)+'</td><td><b>'+f(r.v)+'</b></td></tr>').join('');
+ const mx=Math.max(...R.rows.map(r=>r.v))||1;
+ $('bars').innerHTML=R.rows.map(r=>'<div class="b"><span>'+r.rank+'. '+esc(r.name)+'</span><div class="t"><i style="width:'+(r.v/mx*100)+'%"></i></div><b>'+f(r.v,3)+'</b></div>').join('');
+ $('wtbl').innerHTML='<tr><th>Kriteria</th><th>Sifat</th><th>ej</th><th>dj</th><th>wj</th><th>Persentase</th></tr>'+
+  R.act.map((j,t)=>'<tr><td>'+CR[j].k+' '+CR[j].n+'</td><td>'+(CR[j].b?'Benefit':'Cost')+'</td><td>'+f(R.e[t])+'</td><td>'+f(R.d[t])+'</td><td>'+f(R.w[t])+'</td><td>'+f(R.w[t]*100,2)+'%</td></tr>').join('');
+ $('itbl').innerHTML='<tr><th>Kriteria</th><th>A+ (terbaik)</th><th>A- (terburuk)</th></tr>'+
+  R.act.map((j,t)=>'<tr><td>'+CR[j].k+' '+CR[j].n+'</td><td>'+f(R.best[t],5)+'</td><td>'+f(R.worst[t],5)+'</td></tr>').join('');
+}
+
+// ---- peta WebGIS ----
+let map=null,layer=null,mks={};
+function initMap(){
+ if(map||typeof L==='undefined'){if(typeof L==='undefined')$('map').innerHTML='<p style="padding:20px">Leaflet gagal dimuat. Cek koneksi internet.</p>';return}
+ map=L.map('map').setView([-6.16,106.74],12);
+ const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'});
+ const topo=L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap'});
+ esri.addTo(map);
+ L.control.layers({'Jalan (Esri)':esri,'Satelit (Esri)':sat,'OpenStreetMap':osm,'Topografi':topo}).addTo(map);
+ layer=L.layerGroup().addTo(map);renderMap();
+}
+function renderMap(){
+ $('mlist').innerHTML='<h2>Daftar destinasi</h2>'+R.rows.map(r=>'<div class="li" data-id="'+r.id+'"><span class="rk">'+r.rank+'</span><div>'+esc(r.name)+'<small>'+esc(r.type||'')+' · V '+f(r.v,4)+'</small></div></div>').join('');
+ if(!map)return;
+ layer.clearLayers();mks={};const pts=[];
+ R.rows.forEach(r=>{
+  const ic=L.divIcon({className:'',html:'<div class="pin'+(r.rank===1?' top':'')+'">'+r.rank+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
+  const m=L.marker([r.lat,r.lng],{icon:ic}).addTo(layer);
+  m.bindPopup('<b>'+esc(r.name)+'</b><br>'+esc(r.type||'')+'<br>Peringkat '+r.rank+'<br>V = '+f(r.v)+'<br>D+ '+f(r.dp,5)+' / D- '+f(r.dn,5));
+  mks[r.id]=m;pts.push([r.lat,r.lng]);
+ });
+ if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:14});
+}
+$('mlist').addEventListener('click',e=>{
+ const li=e.target.closest('.li');if(!li||!map)return;
+ const m=mks[li.dataset.id];map.flyTo(m.getLatLng(),15);m.openPopup();
+});
+
+// ---- dialog tambah destinasi ----
+let pick={};
+$('add').onclick=()=>{['q','dn','dlat','dlng','d0','d1','d2','d3'].forEach(i=>{$(i).value='';$(i).classList.remove('bad')});$('sres').innerHTML='';$('derr').textContent='';pick={};$('dlg').showModal()};
+$('dcancel').onclick=()=>$('dlg').close();
+$('sbtn').onclick=async()=>{
+ const q=$('q').value.trim();if(!q){$('sres').textContent='Ketik nama tempat dulu.';return}
+ $('sres').textContent='Mencari...';
+ try{
+  const u='https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&viewbox=106.66,-6.08,106.82,-6.24&bounded=1&q='+encodeURIComponent(q);
+  const r=await (await fetch(u)).json();
+  if(!r.length){$('sres').textContent='Tidak ada hasil di area Jakarta Barat. Coba kata kunci lain atau isi koordinat manual.';return}
+  $('sres').innerHTML=r.map((x,i)=>'<div class="res" data-k="'+i+'">'+esc(x.display_name)+'</div>').join('');
+  pick.r=r;
+ }catch(e){$('sres').textContent='Pencarian gagal (perlu internet). Isi nama dan koordinat manual.'}
+};
+$('sres').addEventListener('click',e=>{
+ const d=e.target.closest('.res');if(!d||!pick.r)return;
+ const x=pick.r[d.dataset.k];
+ $('dn').value=x.display_name.split(',')[0];$('dlat').value=(+x.lat).toFixed(6);$('dlng').value=(+x.lon).toFixed(6);
+ pick.type=x.type||'';
+});
+$('dsave').onclick=()=>{
+ const errs=[];['dn','dlat','dlng','d0','d1','d2','d3'].forEach(i=>$(i).classList.remove('bad'));
+ const name=$('dn').value.trim();if(!name){errs.push('Nama lokasi wajib diisi.');$('dn').classList.add('bad')}
+ const la=parseGeo($('dlat').value,-90,90,'Lintang'),lo=parseGeo($('dlng').value,-180,180,'Bujur');
+ if(la.err){errs.push(la.err);$('dlat').classList.add('bad')}if(lo.err){errs.push(lo.err);$('dlng').classList.add('bad')}
+ const c=[0,1,2,3].map(j=>{const r=parseVal($('d'+j).value,j);if(r.err){errs.push(r.err);$('d'+j).classList.add('bad')}return r.v});
+ if(errs.length){$('derr').textContent=errs.join('\n');return}
+ S.alts.push({id:S.next++,name,type:pick.type||'Lainnya',lat:la.v,lng:lo.v,c});
+ $('dlg').close();renderTbl();markDirty();
+};
+
+// ---- navigasi ----
+$('nav').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+ if(b.dataset.p==='peta'){initMap();if(map)setTimeout(()=>map.invalidateSize(),50)}
+});
+
+renderTbl();recalc();
+</script>
+</body>
+</html>
